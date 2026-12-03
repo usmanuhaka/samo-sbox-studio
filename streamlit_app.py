@@ -235,15 +235,15 @@ with st.sidebar:
     expected_sha = assets["metadata"].get("samo1_sha256", s1_sha)
     sha_ok = s1_sha == expected_sha
     st.markdown(
-        f'<div style="font-size:0.78rem;color:#475569;margin-bottom:6px;font-weight:600;">STATUS DATA MODEL</div>'
+        f'<div style="font-size:0.78rem;color:#475569;margin-bottom:6px;font-weight:600;">MODEL CHECKSUM</div>'
         f'<span class="samo-badge {"badge-pass" if sha_ok else "badge-fail"}">'
-        f'{"TERVERIFIKASI" if sha_ok else "PERLU CEK ULANG"}</span>'
+        f'{"VERIFIED SHA-256" if sha_ok else "CHECKSUM MISMATCH"}</span>'
         f'<div class="mono" style="font-size:0.70rem;color:#64748B;margin-top:6px;word-break:break-all;">'
-        f'SAMO-1: {s1_sha[:16]}...<br>Format aman (.npz)</div>',
+        f'SAMO-1: {s1_sha[:16]}...<br>Format: .npz (pickle-free)</div>',
         unsafe_allow_html=True,
     )
     if st.session_state["custom_sboxes"]:
-        st.caption(f"S-box buatan baru: +{len(st.session_state['custom_sboxes'])} tabel")
+        st.caption(f"Custom S-box aktif: +{len(st.session_state['custom_sboxes'])} tabel")
 
 
 # ===========================================================================
@@ -251,10 +251,10 @@ with st.sidebar:
 # ===========================================================================
 if page == "Beranda":
     render_hero(
-        "PROYEK KRIPTOGRAFI • TEAM 3 UNNES",
-        "Pembuat S-Box AES Pintar & Enkripsi Gambar",
-        "Aplikasi ini memakai Machine Learning untuk mencari tabel pengacak (S-box) AES yang lebih merata dan aman, "
-        "lalu langsung mengujinya untuk mengunci dan membuka gambar Mandrill.",
+        "CRYPTOGRAPHY PROJECT • TEAM 3 UNNES",
+        "SAMO-SBox: S-Box AES Berbasis Machine Learning & Enkripsi Gambar",
+        "Aplikasi ini memakai Machine Learning untuk mencari S-box AES yang lebih merata dan aman, "
+        "lalu langsung mengujinya untuk enkripsi dan dekripsi gambar Mandrill.",
     )
 
     m_s1 = evaluate_sbox_cached(assets["samo1"].tobytes())
@@ -264,62 +264,62 @@ if page == "Beranda":
 
     render_kpi_cards([
         {
-            "label": "Ketahanan Acak (NL)",
+            "label": "Nonlinearity (NL)",
             "value": f"{int(m_s1['min_component_nl'])}",
-            "badge": "MAKSIMAL",
+            "badge": "OPTIMAL",
             "badge_cls": "badge-pass",
-            "sub": f"Skor tertinggi S-box 8-bit (BIC-NL = {int(m_s1['BIC_NL_min'])}, sama kuat di semua bit)",
+            "sub": f"Skor maksimal S-box 8-bit (BIC-NL = {int(m_s1['BIC_NL_min'])}, merata di semua bit)",
         },
         {
-            "label": "Skor Keseimbangan (Nilai S)",
+            "label": "Nilai S (SAMO-1)",
             "value": f"{m_s1['Nilai_S']:.6f}",
-            "badge": "SEMPURNA 0" if m_s1["Nilai_S"] < 1e-9 else "DEKAT 0",
+            "badge": "PERFECT 0" if m_s1["Nilai_S"] < 1e-9 else "NEAR-0",
             "badge_cls": "badge-pass",
-            "sub": f"Makin dekat ke 0 makin baik (S-box44 = {m_s44['Nilai_S']:.6f}, AES = {m_aes['Nilai_S']:.6f})",
+            "sub": f"Makin dekat ke 0 makin bagus (S-box44 = {m_s44['Nilai_S']:.6f}, AES = {m_aes['Nilai_S']:.6f})",
         },
         {
-            "label": "Kerataan Efek Acak (SAC_MAD)",
+            "label": "Kerataan SAC_MAD",
             "value": f"{m_s2['sac_deviation']:.6f}",
-            "badge": f"Simpangan Max {m_s2['sac_max_deviation']:.4f}",
+            "badge": f"Max Dev {m_s2['sac_max_deviation']:.4f}",
             "badge_cls": "badge-info",
             "sub": f"Lebih rata dari S-box44 ({m_s44['sac_deviation']:.6f}) dan AES ({m_aes['sac_deviation']:.6f})",
         },
         {
-            "label": "Titik Bocor (Fixed Point)",
+            "label": "Fixed Point & Cycle",
             "value": f"{m_s1['fixed_points']} / {m_s1['opposite_fixed_points']}",
-            "badge": f"1 Siklus ({m_s1['max_cycle_length']})" if m_s1["num_cycles"] == 1 else f"{m_s1['num_cycles']} Siklus",
+            "badge": f"1 Cycle ({m_s1['max_cycle_length']})" if m_s1["num_cycles"] == 1 else f"{m_s1['num_cycles']} Cycles",
             "badge_cls": "badge-pass" if m_s1["fixed_points"] == 0 and m_s1["opposite_fixed_points"] == 0 else "badge-warn",
-            "sub": f"Tidak ada data yang keluar sama seperti aslinya (S-box44 masih ada {m_s44['fixed_points']} titik)",
+            "sub": f"Tidak ada nilai yang sama dengan input (S-box44 masih ada {m_s44['fixed_points']} FP)",
         },
     ])
 
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown(
-            f'<div class="samo-card"><h3>{ICONS["cpu"]} 1. Machine Learning Penebak Kualitas</h3>'
-            "<p>Model ML dilatih membaca pola baris matriks agar bisa menebak kualitas S-box dengan sangat cepat, "
-            "sehingga komputer tidak perlu menghitung semua kemungkinan yang jumlahnya triliunan.</p></div>",
+            f'<div class="samo-card"><h3>{ICONS["cpu"]} 1. ML Surrogate Model</h3>'
+            "<p>Model ML dilatih membaca pola baris matriks agar bisa memprediksi kualitas S-box secara instan, "
+            "tanpa perlu menghitung seluruh kemungkinan yang jumlahnya triliunan.</p></div>",
             unsafe_allow_html=True,
         )
     with c2:
         st.markdown(
-            f'<div class="samo-card"><h3>{ICONS["grid"]} 2. Pencarian Pintar &amp; Rapikan Siklus</h3>'
-            "<p>Algoritma mencari kandidat S-box terbaik secara langsung tanpa hasil patokan, lalu mengatur ulang "
-            "urutan barisnya agar tidak ada angka yang kembali ke dirinya sendiri (Fixed Point = 0).</p></div>",
+            f'<div class="samo-card"><h3>{ICONS["grid"]} 2. Active Search &amp; Cycle Optimizer</h3>'
+            "<p>Algoritma mencari kandidat S-box terbaik secara langsung tanpa hasil hardcode, lalu mengatur ulang "
+            "urutan barisnya agar bebas Fixed Point (FP = 0) dan membentuk 1 cycle penuh.</p></div>",
             unsafe_allow_html=True,
         )
     with c3:
         st.markdown(
-            f'<div class="samo-card"><h3>{ICONS["lock"]} 3. Enkripsi Gambar Cepat &amp; Terkunci</h3>'
-            "<p>S-box langsung dipakai ke dalam AES-128 untuk mengacak gambar Mandrill dalam sekejap, lengkap "
-            "dengan segel keamanan HMAC-SHA256 agar file yang salah kunci atau rusak langsung ditolak.</p></div>",
+            f'<div class="samo-card"><h3>{ICONS["lock"]} 3. AES-128 &amp; Verifikasi HMAC</h3>'
+            "<p>S-box langsung dipasang ke AES-128 (mode CTR cepat &amp; CBC) untuk enkripsi gambar Mandrill, lengkap "
+            "dengan HMAC-SHA256 agar file yang salah key, salah S-box, atau corrupt otomatis ditolak.</p></div>",
             unsafe_allow_html=True,
         )
 
     st.info(
-        "**Catatan Penting:** S-box buatan proyek ini tetap menjaga kekuatan dasar standar AES (NL = 112, DU = 4, LAP = 0,0625), "
-        "tetapi lebih merata pada penyebaran bit acaknya dan bebas titik bocor (FP = 0). Aplikasi ini dibuat untuk "
-        "keperluan riset dan pembelajaran; untuk data rahasia nyata sehari-hari gunakan standar resmi seperti AES-GCM."
+        "**Catatan:** S-box hasil proyek ini tetap menjaga standar kekuatan dasar AES (NL = 112, DU = 4, LAP = 0,0625), "
+        "tetapi lebih merata pada penyebaran bit acaknya dan bebas Fixed Point (FP = 0). Aplikasi ini adalah prototipe "
+        "riset akademik; untuk data sensitif di produksi gunakan library resmi seperti AES-GCM."
     )
 
 
@@ -328,35 +328,35 @@ if page == "Beranda":
 # ===========================================================================
 elif page == "1. Buat S-Box (ML)":
     render_hero(
-        "TAHAP 1 • PENCARIAN S-BOX DENGAN MACHINE LEARNING",
-        "Buat S-Box Baru & Coba Tebakan Model ML",
-        "Jalankan pencarian S-box baru langsung di sini, coba tebak kualitas tabel dari matriks angka pilihanmu, "
-        "atau lihat bukti kenapa cara baca data dari ML sangat berpengaruh.",
+        "TAHAP 1 • GENERATE S-BOX DENGAN MACHINE LEARNING",
+        "Buat S-Box Baru & Uji Prediksi Model ML",
+        "Jalankan pencarian S-box baru secara live, bandingkan prediksi model ML dengan nilai asli dari matriks pilihanmu, "
+        "atau lihat perbandingan akurasi fitur ML.",
     )
 
     tab_run, tab_play, tab_ablation = st.tabs([
-        "Buat S-Box Baru (Langsung)",
-        "Coba Tebak Kualitas S-Box",
+        "Generate S-Box (Live)",
+        "Playground Surrogate ML",
         "Perbandingan Akurasi ML",
     ])
 
     with tab_run:
-        st.markdown("Atur seberapa luas komputer mencari kandidat S-box baru:")
+        st.markdown("Atur parameter pencarian S-box baru:")
         p1, p2, p3, p4 = st.columns(4)
-        seed_in = p1.number_input("Angka Acak (Seed)", min_value=1, max_value=99999, value=2026, step=1)
-        n_init_in = p2.slider("Jumlah Contoh Awal", 120, 600, 260, 20)
-        n_gen_in = p3.slider("Putaran Belajar", 3, 15, 6, 1)
-        batch_in = p4.slider("Kandidat Dicek per Putaran", 8, 24, 14, 2)
+        seed_in = p1.number_input("Random Seed", min_value=1, max_value=99999, value=2026, step=1)
+        n_init_in = p2.slider("Sampel Awal", 120, 600, 260, 20)
+        n_gen_in = p3.slider("Generasi", 3, 15, 6, 1)
+        batch_in = p4.slider("Kandidat per Generasi", 8, 24, 14, 2)
 
-        if st.button("Mulai Buat S-Box Baru", type="primary"):
-            prog = st.progress(0, text="Menyiapkan contoh awal dan melatih model ML...")
+        if st.button("Generate S-Box Baru", type="primary"):
+            prog = st.progress(0, text="Menyiapkan sampel awal dan melatih model ML...")
 
             def _cb(gen: int, total: int, info: dict) -> None:
                 prog.progress(
                     gen / total,
                     text=(
-                        f"Putaran {gen}/{total} | Total Dicek: {info['total_exact_evals']} | "
-                        f"Ketemu S=0: {info['S_zero_candidates_found']} | Kerataan Terbaik: {info['best_SAC_MAD']:.6f}"
+                        f"Generasi {gen}/{total} | Evaluasi Asli: {info['total_exact_evals']} | "
+                        f"Kandidat S=0: {info['S_zero_candidates_found']} | Best SAC_MAD: {info['best_SAC_MAD']:.6f}"
                     ),
                 )
 
@@ -467,34 +467,34 @@ elif page == "1. Buat S-Box (ML)":
                 st.plotly_chart(fig_def, use_container_width=True)
 
     with tab_play:
-        st.markdown("Bandingkan **tebakan model ML** melawan **hitungan asli** untuk 8 angka baris pembentuk S-box:")
+        st.markdown("Bandingkan **prediksi model ML** melawan **nilai asli** untuk 8 baris matriks pembentuk S-box:")
         preset_map = {
             "Proposed SAMO-1": assets["k_samo1"],
             "Proposed SAMO-2": assets["k_samo2"],
             "AES Standard (FIPS 197)": recover_k_from_sbox(AES_SBOX)[0],
             "Alamsyah et al. (2025) S-box44": recover_k_from_sbox(SBOX44)[0],
-            "Contoh Acak Valid": sample_invertible_k(np.random.default_rng()),
+            "Random Valid Matrix": sample_invertible_k(np.random.default_rng()),
         }
-        chosen_preset = st.selectbox("Pilih contoh baris matriks (atau ubah angkanya sendiri):", list(preset_map.keys()))
+        chosen_preset = st.selectbox("Pilih preset matriks K (atau ubah angkanya sendiri):", list(preset_map.keys()))
         default_rows = preset_map[chosen_preset]
 
         cols_r = st.columns(8)
         edited_rows = []
         for idx, col in enumerate(cols_r):
-            val = col.number_input(f"Baris {idx}", min_value=0, max_value=255, value=int(default_rows[idx]), step=1, key=f"row_in_{chosen_preset}_{idx}")
+            val = col.number_input(f"Row {idx}", min_value=0, max_value=255, value=int(default_rows[idx]), step=1, key=f"row_in_{chosen_preset}_{idx}")
             edited_rows.append(int(val))
 
         rk_gf2 = rank_gf2(edited_rows)
         if not is_invertible_rows(edited_rows):
             st.error(
-                f"Kombinasi baris ini tidak bisa dibalik (rank = {rk_gf2}/8 atau ada angka 0). "
-                "Kalau dipakai, gambar hasil enkripsi tidak akan bisa dikembalikan. Ubah angkanya sampai rank = 8."
+                f"Matriks ini singular (rank = {rk_gf2}/8 atau ada baris 0), sehingga tidak bijective dan gagal didekripsi. "
+                "Ubah angkanya sampai rank = 8."
             )
         else:
             st.markdown(
-                f'<span class="samo-badge badge-pass">MATRIKS VALID • RANK = 8/8</span> '
+                f'<span class="samo-badge badge-pass">INVERTIBLE • RANK = 8/8</span> '
                 f'<span class="mono" style="font-size:0.80rem;color:#475569;margin-left:8px;">'
-                f'Biner: {" ".join(f"{r:08b}" for r in edited_rows[::-1])}</span>',
+                f'Binary: {" ".join(f"{r:08b}" for r in edited_rows[::-1])}</span>',
                 unsafe_allow_html=True,
             )
             pred = assets["surrogate"].predict_rows(edited_rows, validate_invertible=True)
@@ -503,23 +503,23 @@ elif page == "1. Buat S-Box (ML)":
 
             cmp_rows = []
             for metric_key, label in [
-                ("SAC_mean", "Rata-rata Efek Acak (SAC Mean)"),
-                ("BIC_SAC_mean", "Rata-rata Pasangan Bit (BIC-SAC Mean)"),
-                ("Nilai_S", "Skor Keseimbangan (Nilai S)"),
-                ("sac_deviation", "Kerataan Matriks (SAC_MAD)"),
-                ("bic_sac_deviation", "Kerataan Pasangan Bit (BIC-SAC Pair MAD)"),
-                ("bic_sac_full224_deviation", "Kerataan Penuh 224 Sel (BIC-SAC Full)"),
-                ("sac_max_deviation", "Simpangan Maksimum (SAC MaxDev)"),
-                ("transparency_order", "Ketahanan Side-Channel (TO)"),
-                ("modified_transparency_order", "Ketahanan Side-Channel Revisi (MTO)"),
+                ("SAC_mean", "SAC Mean"),
+                ("BIC_SAC_mean", "BIC-SAC Mean"),
+                ("Nilai_S", "Nilai S"),
+                ("sac_deviation", "SAC_MAD (Kerataan SAC)"),
+                ("bic_sac_deviation", "BIC-SAC Pair MAD"),
+                ("bic_sac_full224_deviation", "BIC-SAC Full-224 MAD"),
+                ("sac_max_deviation", "SAC Max Deviation"),
+                ("transparency_order", "Transparency Order (TO)"),
+                ("modified_transparency_order", "Modified TO (MTO)"),
             ]:
                 if metric_key in pred:
                     pv = pred[metric_key]
                     ev = exact[metric_key]
                     cmp_rows.append({
-                        "Ukuran": label,
-                        "Tebakan Model ML": round(pv, 6),
-                        "Hitungan Asli": round(ev, 6),
+                        "Metrik": label,
+                        "Prediksi ML": round(pv, 6),
+                        "Nilai Asli": round(ev, 6),
                         "Selisih": round(abs(pv - ev), 6),
                     })
             st.dataframe(pd.DataFrame(cmp_rows), use_container_width=True, hide_index=True)
@@ -629,34 +629,34 @@ elif page == "2. Cek Kekuatan S-Box":
         )
         col.plotly_chart(fig_hm, use_container_width=True)
 
-    st.subheader("Lihat Isi Tabel S-Box 16×16 & Coba Uji Angka")
+    st.subheader("Inspektor Tabel S-Box 16×16 & Cycle")
     ic1, ic2, ic3 = st.columns([2, 1, 1])
-    inspect_name = ic1.selectbox("Pilih S-box yang mau dilihat", list(full_suite.keys()), index=len(REFERENCE_SBOXES))
-    table_type = ic2.radio("Jenis Tabel", ["S-box Enkripsi", "S-box Dekripsi (Invers)"], horizontal=True)
-    num_fmt = ic3.radio("Format Angka", ["Heksadesimal", "Desimal"], horizontal=True)
+    inspect_name = ic1.selectbox("Pilih S-box", list(full_suite.keys()), index=len(REFERENCE_SBOXES))
+    table_type = ic2.radio("Jenis Tabel", ["Forward S-box", "Inverse S-box"], horizontal=True)
+    num_fmt = ic3.radio("Format", ["Hex", "Decimal"], horizontal=True)
 
     sb_sel = full_suite[inspect_name]
-    sb_disp = sb_sel if table_type == "S-box Enkripsi" else inverse_sbox(sb_sel)
+    sb_disp = sb_sel if table_type == "Forward S-box" else inverse_sbox(sb_sel)
     fp, ofp, n_cyc, max_c, min_c, cycles = fixed_and_cycles(sb_sel)
 
     b_col1, b_col2 = st.columns([1, 2])
     with b_col1:
-        test_byte = st.number_input("Coba masukkan angka 0..255", min_value=0, max_value=255, value=0)
+        test_byte = st.number_input("Cek Mapping Byte (0..255)", min_value=0, max_value=255, value=0)
         y_val = int(sb_sel[test_byte])
         inv_val = int(inverse_sbox(sb_sel)[y_val])
         st.markdown(
-            f'<div class="samo-card"><h3>Hasil Pengacakan</h3>'
+            f'<div class="samo-card"><h3>Hasil Mapping</h3>'
             f'<div class="mono" style="font-size:0.92rem;line-height:1.8;">'
-            f'Masukan &nbsp;&nbsp;= <b>0x{test_byte:02X}</b> ({test_byte})<br>'
-            f'Diacak ke = <b>0x{y_val:02X}</b> ({y_val})<br>'
-            f'Dikembalikan = <b>0x{inv_val:02X}</b> ({inv_val})<br>'
-            f'Titik Bocor = <b>{fp}</b> | Lawan = <b>{ofp}</b><br>'
-            f'Jumlah Siklus = <b>{n_cyc}</b> (panjang: {", ".join(str(len(c)) for c in sorted(cycles, key=len, reverse=True))})'
+            f'Input x &nbsp;&nbsp;= <b>0x{test_byte:02X}</b> ({test_byte})<br>'
+            f'Output S(x) = <b>0x{y_val:02X}</b> ({y_val})<br>'
+            f'Inverse &nbsp;&nbsp;= <b>0x{inv_val:02X}</b> ({inv_val})<br>'
+            f'Fixed Point = <b>{fp}</b> | Opposite FP = <b>{ofp}</b><br>'
+            f'Cycles &nbsp;&nbsp;&nbsp;= <b>{n_cyc}</b> (panjang: {", ".join(str(len(c)) for c in sorted(cycles, key=len, reverse=True))})'
             f"</div></div>",
             unsafe_allow_html=True,
         )
     with b_col2:
-        st.dataframe(sbox_table_df(sb_disp, "hex" if num_fmt == "Heksadesimal" else "dec"), use_container_width=True, height=420)
+        st.dataframe(sbox_table_df(sb_disp, "hex" if num_fmt == "Hex" else "dec"), use_container_width=True, height=420)
 
 
 # ===========================================================================
@@ -664,20 +664,20 @@ elif page == "2. Cek Kekuatan S-Box":
 # ===========================================================================
 elif page == "3. Enkripsi & Dekripsi Gambar":
     render_hero(
-        "TAHAP 3 • KUNCI DAN BUKA GAMBAR",
-        "Enkripsi & Dekripsi Gambar",
-        "Acak gambar memakai AES-128 dengan S-box pilihanmu, lihat hasilnya langsung tanpa merusak kualitas asli (MSE = 0), "
-        "dan simpan file .samo yang dilengkapi segel pengaman anti-ubah (HMAC-SHA256).",
+        "TAHAP 3 • ENKRIPSI & DEKRIPSI GAMBAR",
+        "Enkripsi & Dekripsi Gambar (AES-128)",
+        "Enkripsi gambar memakai AES-128 dengan S-box pilihanmu, verifikasi lossless (MSE = 0), "
+        "dan simpan file .samo yang dilengkapi HMAC-SHA256 agar salah key atau file corrupt langsung ditolak.",
     )
 
-    tab_enc, tab_dec = st.tabs(["Kunci Gambar (Enkripsi)", "Buka Gambar (Dekripsi .samo)"])
+    tab_enc, tab_dec = st.tabs(["Enkripsi Gambar", "Dekripsi File .samo"])
 
     with tab_enc:
         src_col, cfg_col = st.columns([1.1, 1.0])
         with src_col:
             img_source = st.radio(
-                "Pilih Sumber Gambar",
-                ["Gambar Contoh: Mandrill (baboon24.bmp)", "Unggah Gambar Sendiri"],
+                "Sumber Gambar",
+                ["Preset: Mandrill (baboon24.bmp)", "Upload Gambar Sendiri"],
                 horizontal=True,
             )
             uploaded_img = None
@@ -686,29 +686,29 @@ elif page == "3. Enkripsi & Dekripsi Gambar":
             raw_stem = "baboon24"
             rgb_arr = None
 
-            if img_source.startswith("Gambar Contoh"):
+            if img_source.startswith("Preset"):
                 mandrill = load_mandrill_image()
                 if mandrill is None:
                     st.error("File `baboon24.bmp` tidak ditemukan.")
                 else:
                     rgb_arr, _, raw_file_bytes = mandrill
-                    st.image(rgb_arr, caption="Mandrill / Baboon (512 × 512 piksel)", use_container_width=True)
+                    st.image(rgb_arr, caption="Mandrill / Baboon (512 × 512 px)", use_container_width=True)
             else:
-                uploaded_img = st.file_uploader("Unggah gambar (PNG, JPG, BMP, TIFF)", type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"])
+                uploaded_img = st.file_uploader("Upload gambar (PNG, JPG, BMP, TIFF)", type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"])
                 if uploaded_img is not None:
                     raw_file_bytes = uploaded_img.getvalue()
                     raw_ext = Path(uploaded_img.name).suffix or ".png"
                     raw_stem = Path(uploaded_img.name).stem
                     pil_in = Image.open(io.BytesIO(raw_file_bytes))
                     rgb_arr = np.array(pil_in.convert("RGB"), dtype=np.uint8)
-                    st.image(rgb_arr, caption=f"{uploaded_img.name} ({rgb_arr.shape[1]} × {rgb_arr.shape[0]} piksel)", use_container_width=True)
+                    st.image(rgb_arr, caption=f"{uploaded_img.name} ({rgb_arr.shape[1]} × {rgb_arr.shape[0]} px)", use_container_width=True)
 
         with cfg_col:
-            st.markdown('<div class="samo-card"><h3>Pengaturan Enkripsi</h3>', unsafe_allow_html=True)
+            st.markdown('<div class="samo-card"><h3>Pengaturan Cipher</h3>', unsafe_allow_html=True)
             enc_sbox_name = st.selectbox("Pilih S-Box", list(available_sboxes.keys()), key="enc_sbox_sel")
             enc_mode = st.radio(
-                "Pilih Mode Enkripsi",
-                ["CTR (Paling Cepat)", "CBC (Berantai per Blok)"],
+                "Mode AES-128",
+                ["CTR (Cepat)", "CBC (Cipher Block Chaining)"],
                 horizontal=False,
             )
             mode_code = "CTR" if enc_mode.startswith("CTR") else "CBC"
@@ -717,12 +717,12 @@ elif page == "3. Enkripsi & Dekripsi Gambar":
             with kcol2:
                 st.write("")
                 st.write("")
-                if st.button("Acak Kunci", use_container_width=True):
+                if st.button("Random Key", use_container_width=True):
                     # 16 printable ASCII chars = exact 16 UTF-8 bytes
                     st.session_state["enc_key_value"] = secrets.token_hex(8)
             with kcol1:
                 key_text = st.text_input(
-                    "Kata Kunci (wajib pas 16 karakter)",
+                    "Key AES-128 (wajib 16 byte UTF-8)",
                     value=st.session_state["enc_key_value"],
                     type="password",
                     key="enc_key_input",
@@ -732,13 +732,13 @@ elif page == "3. Enkripsi & Dekripsi Gambar":
             byte_len = len(key_text.encode("utf-8"))
             pill_cls = "badge-pass" if byte_len == 16 else "badge-fail"
             st.markdown(
-                f'<span class="samo-badge {pill_cls}">Panjang kunci: {byte_len} / 16 byte '
-                f'{"(PAS)" if byte_len == 16 else "(HARUS 16 BYTE)"}</span>',
+                f'<span class="samo-badge {pill_cls}">Panjang key: {byte_len} / 16 byte '
+                f'{"(VALID)" if byte_len == 16 else "(HARUS 16 BYTE)"}</span>',
                 unsafe_allow_html=True,
             )
 
             run_enc = st.button(
-                "Enkripsi Gambar Sekarang",
+                "Enkripsi Sekarang",
                 type="primary",
                 use_container_width=True,
                 disabled=(rgb_arr is None or byte_len != 16),
@@ -780,18 +780,18 @@ elif page == "3. Enkripsi & Dekripsi Gambar":
         if "enc_result" in st.session_state:
             er = st.session_state["enc_result"]
             st.success(
-                f"Selesai dalam **{er['elapsed_ms']:.1f} ms** memakai **{er['sbox_name']}** (Mode {er['mode']}) | "
-                f"Tingkat Acak (Entropi) = **{er['entropy_cipher']:.5f}** | Cek Kembali: **MSE = {er['mse']:.1f} (Sama Persis 100%)**"
+                f"Selesai dalam **{er['elapsed_ms']:.1f} ms** memakai **{er['sbox_name']}** ({er['mode']}) | "
+                f"Entropy = **{er['entropy_cipher']:.5f}** | Verifikasi Dekripsi: **MSE = {er['mse']:.1f} (Lossless 100%)**"
             )
             v1, v2, v3 = st.columns(3)
-            v1.image(er["plain_rgb"], caption="1. Gambar Asli", use_container_width=True)
-            v2.image(er["cipher_rgb"], caption=f"2. Hasil Acak (Mode {er['mode']})", use_container_width=True)
-            v3.image(er["dec_rgb"], caption="3. Hasil Dibuka Kembali (Asli 100%)", use_container_width=True)
+            v1.image(er["plain_rgb"], caption="1. Plain Image (Asli)", use_container_width=True)
+            v2.image(er["cipher_rgb"], caption=f"2. Cipher Image ({er['mode']})", use_container_width=True)
+            v3.image(er["dec_rgb"], caption="3. Decrypted Image (Lossless 100%)", use_container_width=True)
 
             d1, d2 = st.columns(2)
             slug = er["sbox_name"].lower().replace(" ", "_").replace("(", "").replace(")", "")
             d1.download_button(
-                "Unduh File Terkunci (.samo)",
+                "Download File Terenkripsi (.samo)",
                 er["samo_blob"],
                 file_name=f"{er['stem']}_{slug}_{er['mode'].lower()}.samo",
                 mime="application/octet-stream",
@@ -799,7 +799,7 @@ elif page == "3. Enkripsi & Dekripsi Gambar":
                 type="primary",
             )
             d2.download_button(
-                "Unduh Gambar Hasil Acak (.png)",
+                "Download Cipher Image (.png)",
                 er["cipher_png"],
                 file_name=f"{er['stem']}_{slug}_cipher.png",
                 mime="image/png",
@@ -807,18 +807,18 @@ elif page == "3. Enkripsi & Dekripsi Gambar":
             )
 
     with tab_dec:
-        dec_file = st.file_uploader("Unggah file terkunci (.samo)", type=["samo"], key="dec_up")
+        dec_file = st.file_uploader("Upload file .samo", type=["samo"], key="dec_up")
         dc1, dc2 = st.columns(2)
-        dec_sbox_name = dc1.selectbox("S-Box yang dipakai saat mengunci", list(available_sboxes.keys()), key="dec_sbox_sel")
-        dec_key_text = dc2.text_input("Kata Kunci (16 karakter)", value=st.session_state["enc_key_value"], type="password", key="dec_key_in")
+        dec_sbox_name = dc1.selectbox("S-Box yang dipakai saat enkripsi", list(available_sboxes.keys()), key="dec_sbox_sel")
+        dec_key_text = dc2.text_input("Key AES-128 (16 byte)", value=st.session_state["enc_key_value"], type="password", key="dec_key_in")
         dec_byte_len = len(dec_key_text.encode("utf-8"))
         st.markdown(
             f'<span class="samo-badge {"badge-pass" if dec_byte_len == 16 else "badge-fail"}">'
-            f'Panjang kunci: {dec_byte_len} / 16 byte</span>',
+            f'Panjang key: {dec_byte_len} / 16 byte</span>',
             unsafe_allow_html=True,
         )
 
-        if dec_file is not None and st.button("Cek Segel & Buka Gambar", type="primary", disabled=(dec_byte_len != 16)):
+        if dec_file is not None and st.button("Verifikasi & Dekripsi", type="primary", disabled=(dec_byte_len != 16)):
             try:
                 plain_bytes, meta = decrypt_container(dec_file.getvalue(), key_from_text(dec_key_text), available_sboxes[dec_sbox_name])
                 st.session_state["dec_result"] = {
@@ -865,10 +865,10 @@ elif page == "4. Uji Keamanan & Serangan":
     an_col1, an_col2, an_col3 = st.columns([1.4, 1.0, 1.0])
     an_sbox_name = an_col1.selectbox("Pilih S-Box yang Diuji", list(available_sboxes.keys()), key="an_sbox")
     an_mode = an_col2.selectbox("Mode Enkripsi", ["CTR", "CBC"], key="an_mode")
-    an_key = an_col3.text_input("Kata Kunci Uji (16 byte)", value="ResearchKey-2026", key="an_key")
+    an_key = an_col3.text_input("Key Uji (16 byte)", value="ResearchKey-2026", key="an_key")
 
     mandrill = load_mandrill_image()
-    up_an = st.file_uploader("Opsional: unggah gambar lain (bawaan: Mandrill / baboon24.bmp)", type=["png", "jpg", "jpeg", "bmp"], key="an_img")
+    up_an = st.file_uploader("Opsional: upload gambar lain (default: Mandrill / baboon24.bmp)", type=["png", "jpg", "jpeg", "bmp"], key="an_img")
     if up_an is not None:
         pil_an = Image.open(io.BytesIO(up_an.getvalue()))
         an_rgb = np.array(pil_an.convert("RGB"), dtype=np.uint8)
@@ -1029,42 +1029,42 @@ elif page == "4. Uji Keamanan & Serangan":
 
     with t_attack:
         att_type = st.radio(
-            "Pilih Simulasi Gangguan",
-            ["Salah Kunci 1 Bit", "Gambar Terpotong (Cropping)", "Gangguan Bintik (Noise)"],
+            "Pilih Simulasi Serangan",
+            ["Key Sensitivity (1-Bit Flip)", "Cropping Attack", "Salt & Pepper Noise"],
             horizontal=True,
         )
-        if att_type.startswith("Salah"):
+        if att_type.startswith("Key"):
             ks = key_sensitivity_test(an_rgb, an_key_b, an_sb, mode=an_mode)
             render_kpi_cards([
-                {"label": "Persentase Piksel Berubah", "value": f"{ks['key_npcr']:.4f}%", "badge": "SANGAT SENSITIF", "badge_cls": "badge-pass", "sub": "Beda 1 bit kunci saja mengubah hampir semua hasil enkripsi"},
-                {"label": "Rata-rata Beda Warna", "value": f"{ks['key_uaci']:.4f}%", "badge": "IDEAL ~33.46%", "badge_cls": "badge-pass", "sub": "Hasil acakan berubah total"},
-                {"label": "Coba Buka Pakai Kunci Salah", "value": f"{ks['wrong_key_psnr']:.2f} dB", "badge": "GAGAL DIBACA", "badge_cls": "badge-info", "sub": "Gambar tetap rusak acak, tidak ada bentuk asli yang bocor"},
+                {"label": "Key-Flip NPCR", "value": f"{ks['key_npcr']:.4f}%", "badge": "SANGAT SENSITIF", "badge_cls": "badge-pass", "sub": "Beda 1 bit key saja mengubah hampir semua piksel cipher"},
+                {"label": "Key-Flip UACI", "value": f"{ks['key_uaci']:.4f}%", "badge": "IDEAL ~33.46%", "badge_cls": "badge-pass", "sub": "Intensitas gambar cipher berubah total"},
+                {"label": "Dekripsi Pakai Key Salah", "value": f"{ks['wrong_key_psnr']:.2f} dB", "badge": "GAGAL DIBACA", "badge_cls": "badge-info", "sub": "Gambar tetap acak, tidak ada pola asli yang bocor"},
             ])
             k1, k2 = st.columns(2)
-            k1.image(an_rgb, caption="Gambar Asli", use_container_width=True)
-            k2.image(ks["wrong_key_image"], caption="Hasil Saat Dibuka dengan Kunci Beda 1 Bit", use_container_width=True)
+            k1.image(an_rgb, caption="Plain Image (Asli)", use_container_width=True)
+            k2.image(ks["wrong_key_image"], caption="Hasil Dekripsi dengan Key Beda 1 Bit", use_container_width=True)
 
-        elif att_type.startswith("Gambar"):
-            crop_pct = st.select_slider("Seberapa Besar Bagian yang Hilang/Terpotong", options=[0.0625, 0.25, 0.50], value=0.25, format_func=lambda x: f"{x*100:.2f}%")
+        elif att_type.startswith("Cropping"):
+            crop_pct = st.select_slider("Persentase Area Cropping", options=[0.0625, 0.25, 0.50], value=0.25, format_func=lambda x: f"{x*100:.2f}%")
             occ = occlusion_attack(an_rgb, an_key_b, an_sb, crop_fraction=float(crop_pct), mode=an_mode)
             st.info(
-                f"Kualitas gambar yang berhasil diselamatkan (PSNR) setelah terpotong **{crop_pct*100:.2f}%** pada mode **{an_mode}**: "
-                f"**{occ['psnr_recovered']:.2f} dB**. Pada mode CTR, bagian yang tidak terpotong tetap kembali utuh."
+                f"PSNR gambar pulih setelah cropping **{crop_pct*100:.2f}%** pada mode **{an_mode}**: "
+                f"**{occ['psnr_recovered']:.2f} dB**. Pada mode CTR, area yang tidak terpotong tetap pulih utuh."
             )
             o1, o2 = st.columns(2)
-            o1.image(occ["damaged_cipher"], caption=f"File Enkripsi Terpotong ({crop_pct*100:.2f}%)", use_container_width=True)
-            o2.image(occ["recovered_image"], caption=f"Hasil Dibuka Kembali (PSNR = {occ['psnr_recovered']:.2f} dB)", use_container_width=True)
+            o1.image(occ["damaged_cipher"], caption=f"Cipher Image Terpotong ({crop_pct*100:.2f}%)", use_container_width=True)
+            o2.image(occ["recovered_image"], caption=f"Decrypted Image (PSNR = {occ['psnr_recovered']:.2f} dB)", use_container_width=True)
 
         else:
-            dens = st.select_slider("Tingkat Gangguan Bintik (Salt & Pepper)", options=[0.01, 0.05, 0.10], value=0.05, format_func=lambda x: f"{x*100:.0f}%")
+            dens = st.select_slider("Level Salt & Pepper Noise", options=[0.01, 0.05, 0.10], value=0.05, format_func=lambda x: f"{x*100:.0f}%")
             sp = salt_pepper_noise_attack(an_rgb, an_key_b, an_sb, density=float(dens), mode=an_mode)
             st.info(
-                f"Kualitas gambar yang berhasil dibuka kembali (PSNR) setelah diganggu bintik **{dens*100:.0f}%** pada mode **{an_mode}**: "
+                f"PSNR gambar pulih setelah Salt & Pepper Noise **{dens*100:.0f}%** pada mode **{an_mode}**: "
                 f"**{sp['psnr_recovered']:.2f} dB**."
             )
             n1, n2 = st.columns(2)
-            n1.image(sp["damaged_cipher"], caption=f"File Enkripsi + Gangguan {dens*100:.0f}%", use_container_width=True)
-            n2.image(sp["recovered_image"], caption=f"Hasil Dibuka Kembali (PSNR = {sp['psnr_recovered']:.2f} dB)", use_container_width=True)
+            n1.image(sp["damaged_cipher"], caption=f"Cipher Image + Noise {dens*100:.0f}%", use_container_width=True)
+            n2.image(sp["recovered_image"], caption=f"Decrypted Image (PSNR = {sp['psnr_recovered']:.2f} dB)", use_container_width=True)
 
     with t_bench:
         mt_df = load_csv_if_exists("image_multitrial_stats.csv")
