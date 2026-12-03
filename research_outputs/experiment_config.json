@@ -1,0 +1,39 @@
+{
+  "method": "SAMO-SBox (Organic Spectral Row-XOR Hybrid Surrogate + GL(8,GF(2)) Active Pareto Memetic Search + S8 Cycle Optimizer)",
+  "seed": 2026,
+  "total_exact_evals": 938,
+  "dataset": "baboon24.bmp (512x512 24-bit RGB Mandrill/Baboon)",
+  "constant_C_hex": "0x63",
+  "irreducible_polynomial": "x^8 + x^4 + x^3 + x + 1 (0x11B)",
+  "samo1_k_rows_lsb_to_msb": [
+    62,
+    131,
+    38,
+    209,
+    251,
+    190,
+    59,
+    245
+  ],
+  "samo2_k_rows_lsb_to_msb": [
+    69,
+    232,
+    247,
+    151,
+    245,
+    236,
+    122,
+    252
+  ],
+  "samo1_sha256": "dd424f1bbfe4ed93776932438a8a4231f3a0aae26a2ed44626ff8218d93e11aa",
+  "samo2_sha256": "6109c225f5b8378d0992e89a06bf3b4d878c653e2e8c001612e3ec3c1e24396a",
+  "serialization": "NumPy .npz (pickle-free, cross-version safe)",
+  "robustness_samo1_ctr": {
+    "key_sensitivity_npcr": 99.6087,
+    "key_sensitivity_uaci": 33.492,
+    "wrong_key_psnr_db": 8.7725,
+    "occlusion_25pct_psnr_db": 14.085,
+    "salt_pepper_5pct_psnr_db": 21.7532
+  },
+  "warning": "Research prototype for academic evaluation; use vetted libraries (AES-GCM/ChaCha20-Poly1305) for production data."
+}

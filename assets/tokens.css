@@ -1,0 +1,267 @@
+/* ==========================================================================
+   SAMO-SBox Research Studio — 3-Layer Design Token Architecture
+   Source: ui-ux-pro-max (Research Lab / Analytics Dashboard + Developer Mono)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  /* --- Layer 1: Primitive Tokens --- */
+  --prim-navy-900: #0F172A;
+  --prim-navy-800: #1E3A5F;
+  --prim-navy-700: #274C77;
+  --prim-blue-600: #2563EB;
+  --prim-blue-100: #DBEAFE;
+  --prim-slate-50: #F8FAFC;
+  --prim-slate-100: #F1F5F9;
+  --prim-slate-200: #E2E8F0;
+  --prim-slate-300: #CBD5E1;
+  --prim-slate-500: #64748B;
+  --prim-slate-700: #334155;
+  --prim-white: #FFFFFF;
+  --prim-emerald-600: #059669;
+  --prim-emerald-50: #ECFDF5;
+  --prim-amber-600: #D97706;
+  --prim-amber-50: #FFFBEB;
+  --prim-red-600: #DC2626;
+  --prim-red-50: #FEF2F2;
+
+  /* --- Layer 2: Semantic Tokens --- */
+  --color-primary: var(--prim-navy-800);
+  --color-primary-hover: var(--prim-navy-700);
+  --color-accent: var(--prim-blue-600);
+  --color-accent-soft: var(--prim-blue-100);
+  --color-success: var(--prim-emerald-600);
+  --color-success-soft: var(--prim-emerald-50);
+  --color-warning: var(--prim-amber-600);
+  --color-warning-soft: var(--prim-amber-50);
+  --color-danger: var(--prim-red-600);
+  --color-danger-soft: var(--prim-red-50);
+
+  --surface-canvas: var(--prim-slate-50);
+  --surface-card: var(--prim-white);
+  --surface-subtle: var(--prim-slate-100);
+  --text-primary: var(--prim-navy-900);
+  --text-secondary: var(--prim-slate-700);
+  --text-muted: var(--prim-slate-500);
+  --border-subtle: var(--prim-slate-200);
+  --border-strong: var(--prim-slate-300);
+
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+
+  /* --- Layer 3: Component Tokens --- */
+  --kpi-bg: var(--surface-card);
+  --kpi-border: var(--border-subtle);
+  --badge-radius: 999px;
+}
+
+/* Global Typography & Tabular Numerals */
+html, body, [class*="css"], .stApp {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--surface-canvas);
+}
+
+code, pre, .mono, .kpi-value, .stDataFrame td {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main container spacing */
+.block-container {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+  max-width: 1320px;
+}
+
+/* Sidebar styling */
+section[data-testid="stSidebar"] {
+  background-color: var(--surface-card);
+  border-right: 1px solid var(--border-subtle);
+}
+
+/* Hero Banner */
+.samo-hero {
+  background: linear-gradient(135deg, var(--prim-navy-900) 0%, var(--prim-navy-800) 65%, #1E40AF 100%);
+  color: var(--prim-white);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.samo-hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #93C5FD;
+  margin-bottom: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.samo-hero h1 {
+  color: var(--prim-white);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 var(--space-2) 0;
+}
+
+.samo-hero p {
+  color: #E2E8F0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 82ch;
+}
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.kpi-card {
+  background: var(--kpi-bg);
+  border: 1px solid var(--kpi-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-card);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.kpi-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.kpi-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.kpi-sub {
+  font-size: 0.80rem;
+  color: var(--text-secondary);
+  margin-top: var(--space-2);
+  line-height: 1.4;
+}
+
+/* Status Badges (never color alone — always paired with text label) */
+.samo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--badge-radius);
+  white-space: nowrap;
+}
+
+.badge-pass {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  border: 1px solid #A7F3D0;
+}
+
+.badge-info {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  border: 1px solid #BFDBFE;
+}
+
+.badge-warn {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  border: 1px solid #FDE68A;
+}
+
+.badge-fail {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  border: 1px solid #FECACA;
+}
+
+/* Section Card */
+.samo-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--space-4);
+}
+
+.samo-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin: 0 0 var(--space-2) 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.samo-card p {
+  font-size: 0.90rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Byte counter pill */
+.byte-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+  margin-top: -6px;
+  margin-bottom: 10px;
+}
+
+/* Focus accessibility ring */
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--color-accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Hide noisy Streamlit footer branding */
+footer { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-card { transition: none; transform: none !important; }
+}
