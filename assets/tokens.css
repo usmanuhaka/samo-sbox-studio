@@ -79,17 +79,182 @@ code, pre, .mono, .kpi-value, .stDataFrame td {
   font-variant-numeric: tabular-nums;
 }
 
-/* Main container spacing */
+/* Main container spacing (extra top room so Streamlit header never clips content) */
 .block-container {
-  padding-top: 1.5rem;
-  padding-bottom: 3rem;
+  padding-top: 3.4rem;
+  padding-bottom: 3.5rem;
   max-width: 1320px;
 }
 
-/* Sidebar styling */
-section[data-testid="stSidebar"] {
-  background-color: var(--surface-card);
-  border-right: 1px solid var(--border-subtle);
+/* Hide unused left sidebar & its toggle arrow completely */
+section[data-testid="stSidebar"],
+div[data-testid="collapsedControl"],
+button[data-testid="stSidebarCollapseButton"] {
+  display: none !important;
+}
+
+/* Top Brand Bar */
+.samo-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 10px;
+}
+
+.samo-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.samo-brand-icon {
+  background: var(--color-primary);
+  color: var(--prim-white);
+  padding: 7px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.samo-brand-title {
+  font-weight: 700;
+  font-size: 1.0rem;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.samo-brand-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.samo-topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Responsive Navigation Bar:
+   - Desktop (>=769px): Clean horizontal Top Navbar
+   - Mobile  (<=768px): Fixed Native-style Bottom Navigation Bar
+   ========================================================================== */
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) {
+  display: none !important;
+}
+
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 14px;
+}
+
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] > div[role="radiogroup"] {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label {
+  margin: 0 !important;
+  padding: 9px 10px !important;
+  border-radius: 8px !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+  border: 1px solid transparent;
+  min-height: 40px;
+}
+
+/* Hide default radio circle dot so each item renders as a crisp nav pill */
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label > div:first-child {
+  display: none !important;
+}
+
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label p {
+  font-size: 0.86rem !important;
+  font-weight: 600 !important;
+  color: var(--text-secondary) !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label:hover {
+  background-color: var(--surface-subtle) !important;
+}
+
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label:has(input:checked) {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+[data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label:has(input:checked) p {
+  color: var(--prim-white) !important;
+}
+
+@media (max-width: 768px) {
+  .block-container {
+    padding-top: 3.1rem;
+    padding-bottom: 5.8rem;
+  }
+
+  .samo-topbar {
+    padding: 10px 12px;
+  }
+
+  /* Pin navigation bar to bottom of viewport on mobile */
+  [data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div {
+    position: fixed !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--surface-card);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding-bottom: env(safe-area-inset-bottom, 4px) !important;
+  }
+
+  [data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 6px 6px 8px 6px;
+  }
+
+  [data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] > div[role="radiogroup"] {
+    gap: 4px;
+  }
+
+  [data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label {
+    padding: 8px 4px !important;
+    min-height: 44px;
+    border-radius: 8px !important;
+  }
+
+  [data-testid="stVerticalBlock"] > div:has(#samo-nav-anchor) + div [data-testid="stRadio"] label p {
+    font-size: 0.72rem !important;
+    white-space: normal !important;
+    word-break: break-word;
+  }
 }
 
 /* Hero Banner */
@@ -153,14 +318,16 @@ section[data-testid="stSidebar"] {
 }
 
 .kpi-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: var(--space-2);
 }
 

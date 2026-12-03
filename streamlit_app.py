@@ -77,7 +77,7 @@ ICONS = {
 st.set_page_config(
     page_title="SAMO-SBox Research Studio",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
@@ -199,7 +199,7 @@ def render_hero(eyebrow: str, title: str, subtitle: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Sidebar Navigation & Session Initialization
+# Top Brand Bar & Responsive Navigation (Top Bar on Desktop, Bottom Bar on Mobile)
 # ---------------------------------------------------------------------------
 if "custom_sboxes" not in st.session_state:
     st.session_state["custom_sboxes"] = {}
@@ -209,41 +209,49 @@ if "enc_key_value" not in st.session_state:
 assets = load_pretrained_assets()
 available_sboxes = get_available_sboxes(assets)
 
-with st.sidebar:
-    st.markdown(
-        f'<div style="display:flex;align-items:center;gap:10px;padding:4px 0 12px 0;border-bottom:1px solid #E2E8F0;margin-bottom:14px;">'
-        f'<div style="background:#1E3A5F;color:#FFF;padding:7px;border-radius:8px;display:flex;">{ICONS["shield"]}</div>'
-        f'<div><div style="font-weight:700;font-size:0.98rem;color:#0F172A;line-height:1.15;">SAMO-SBox Studio</div>'
-        f'<div style="font-size:0.74rem;color:#64748B;font-family:JetBrains Mono,monospace;">Enkripsi Gambar &amp; ML</div></div>'
-        f"</div>",
-        unsafe_allow_html=True,
-    )
-    page = st.radio(
-        "Menu Utama",
-        [
-            "Beranda",
-            "1. Buat S-Box (ML)",
-            "2. Cek Kekuatan S-Box",
-            "3. Enkripsi & Dekripsi Gambar",
-            "4. Uji Keamanan & Serangan",
-        ],
-        label_visibility="collapsed",
-    )
+s1_sha = hashlib.sha256(assets["samo1"].tobytes()).hexdigest()
+expected_sha = assets["metadata"].get("samo1_sha256", s1_sha)
+sha_ok = s1_sha == expected_sha
+custom_count = len(st.session_state["custom_sboxes"])
+custom_pill = (
+    f'<span class="samo-badge badge-info">+{custom_count} Custom S-Box</span>'
+    if custom_count
+    else ""
+)
 
-    st.markdown("---")
-    s1_sha = hashlib.sha256(assets["samo1"].tobytes()).hexdigest()
-    expected_sha = assets["metadata"].get("samo1_sha256", s1_sha)
-    sha_ok = s1_sha == expected_sha
-    st.markdown(
-        f'<div style="font-size:0.78rem;color:#475569;margin-bottom:6px;font-weight:600;">MODEL CHECKSUM</div>'
-        f'<span class="samo-badge {"badge-pass" if sha_ok else "badge-fail"}">'
-        f'{"VERIFIED SHA-256" if sha_ok else "CHECKSUM MISMATCH"}</span>'
-        f'<div class="mono" style="font-size:0.70rem;color:#64748B;margin-top:6px;word-break:break-all;">'
-        f'SAMO-1: {s1_sha[:16]}...<br>Format: .npz (pickle-free)</div>',
-        unsafe_allow_html=True,
-    )
-    if st.session_state["custom_sboxes"]:
-        st.caption(f"Custom S-box aktif: +{len(st.session_state['custom_sboxes'])} tabel")
+st.markdown(
+    f'<div class="samo-topbar">'
+    f'  <div class="samo-brand">'
+    f'    <div class="samo-brand-icon">{ICONS["shield"]}</div>'
+    f'    <div>'
+    f'      <div class="samo-brand-title">SAMO-SBox Studio</div>'
+    f'      <div class="samo-brand-sub">AES-128 &amp; Machine Learning</div>'
+    f'    </div>'
+    f'  </div>'
+    f'  <div class="samo-topbar-meta">'
+    f'    {custom_pill}'
+    f'    <span class="samo-badge {"badge-pass" if sha_ok else "badge-fail"}">'
+    f'      {"VERIFIED SHA-256" if sha_ok else "CHECKSUM MISMATCH"}'
+    f'    </span>'
+    f'    <span class="mono" style="font-size:0.74rem;color:#64748B;">SAMO-1: {s1_sha[:10]}...</span>'
+    f'  </div>'
+    f'</div>',
+    unsafe_allow_html=True,
+)
+
+st.markdown('<div id="samo-nav-anchor"></div>', unsafe_allow_html=True)
+page = st.radio(
+    "Menu Utama",
+    [
+        "Beranda",
+        "Buat S-Box",
+        "Cek S-Box",
+        "Enkripsi",
+        "Analisis",
+    ],
+    horizontal=True,
+    label_visibility="collapsed",
+)
 
 
 # ===========================================================================
@@ -326,7 +334,7 @@ if page == "Beranda":
 # ===========================================================================
 # PAGE 1: BUAT S-BOX (ML)
 # ===========================================================================
-elif page == "1. Buat S-Box (ML)":
+elif page == "Buat S-Box":
     render_hero(
         "TAHAP 1 • GENERATE S-BOX DENGAN MACHINE LEARNING",
         "Buat S-Box Baru & Uji Prediksi Model ML",
@@ -554,7 +562,7 @@ elif page == "1. Buat S-Box (ML)":
 # ===========================================================================
 # PAGE 2: CEK KEKUATAN S-BOX
 # ===========================================================================
-elif page == "2. Cek Kekuatan S-Box":
+elif page == "Cek S-Box":
     render_hero(
         "TAHAP 2 • UJI KEKUATAN S-BOX",
         "Perbandingan Kekuatan & Isi Tabel S-Box",
@@ -662,7 +670,7 @@ elif page == "2. Cek Kekuatan S-Box":
 # ===========================================================================
 # PAGE 3: ENKRIPSI & DEKRIPSI GAMBAR
 # ===========================================================================
-elif page == "3. Enkripsi & Dekripsi Gambar":
+elif page == "Enkripsi":
     render_hero(
         "TAHAP 3 • ENKRIPSI & DEKRIPSI GAMBAR",
         "Enkripsi & Dekripsi Gambar (AES-128)",
@@ -854,7 +862,7 @@ elif page == "3. Enkripsi & Dekripsi Gambar":
 # ===========================================================================
 # PAGE 4: UJI KEAMANAN & SERANGAN
 # ===========================================================================
-elif page == "4. Uji Keamanan & Serangan":
+elif page == "Analisis":
     render_hero(
         "TAHAP 4 • UJI KUALITAS ACAK & KETAHANAN SERANGAN",
         "Analisis Hasil Enkripsi & Simulasi Serangan",
